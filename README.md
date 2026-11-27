@@ -1,5 +1,7 @@
 # Mammogram abnormality classifier: SaMD-style verification of an ML model
 
+[![verification](https://github.com/ashwinichannaveerappa/mammogram-ml-verification/actions/workflows/ci.yml/badge.svg)](https://github.com/ashwinichannaveerappa/mammogram-ml-verification/actions/workflows/ci.yml)
+
 This project trains a model that marks suspicious regions in mammograms. Then it verifies that model the way a regulated team verifies **Software as a Medical Device (SaMD)**.
 
 The model is simple on purpose. The focus is the verification around it:
@@ -12,6 +14,8 @@ The model is simple on purpose. The focus is the verification around it:
 - a quality gate in CI that blocks a model that fails its requirements
 
 **About this project.** I built this to learn ML model testing hands-on. It starts from my 2010 bachelor's project and rebuilds it as a modern, tested Python pipeline.
+
+**Verification report:** [Allure report](https://ashwinichannaveerappa.github.io/mammogram-ml-verification/), rebuilt on every push to main. It shows what each test checked, the expected and actual values, and the result.
 
 **Not for clinical use.** It follows ideas from IEC 62304, ISO 14971, ISO 13485 and Good Machine Learning Practice. It does not claim to comply with any of them.
 
@@ -109,7 +113,7 @@ How the pieces fit:
 
 - **Requirements** ([validation/requirements.yaml](validation/requirements.yaml)): 20 requirements, each with acceptance criteria and linked risks. A test links to its requirement with `@pytest.mark.req("REQ-010")`.
 - **Quality gate** ([src/mammo/quality_gate.py](src/mammo/quality_gate.py)): fails on any failed test or untested requirement. For a release candidate, it also fails on skipped tests and open known anomalies.
-- **Allure report**: every test shows its requirement, acceptance criteria, linked risks, and one line per check with expected value, actual value and result. Evidence tables are attached, such as the confusion matrix and per-image robustness scores.
+- **[Allure report](https://ashwinichannaveerappa.github.io/mammogram-ml-verification/)**: every test shows its requirement, acceptance criteria, linked risks, and one line per check with expected value, actual value and result. Evidence tables are attached, such as the confusion matrix and per-image robustness scores.
 - **Generated documents**: the traceability matrix, risk table and model card are rebuilt from test results on every run. Nobody edits them by hand.
 - **The tests were tested.** I broke the code on purpose (no hole filling, no flipping, background leaking into features). Each broken version fails the suite.
 
