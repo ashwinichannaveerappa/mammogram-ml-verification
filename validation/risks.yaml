@@ -1,0 +1,112 @@
+# Risk analysis in the style of ISO 14971. Not a compliant risk management file.
+#
+# Severity (S): 1 negligible, 2 minor, 3 serious, 4 critical, 5 catastrophic.
+# Probability (P): 1 improbable, 2 remote, 3 occasional, 4 probable, 5 frequent.
+# Risk level = S x P. Acceptable below 8, review 8 to 14, unacceptable 15 and above.
+# P_before is the estimate without the mitigation, P_after with it.
+
+risks:
+  - id: RISK-001
+    hazard: Missed abnormality (false negative)
+    harm: Delayed diagnosis of breast cancer
+    causes: Segmentation proposes no region for the lesion; classifier scores the lesion region too low; threshold set too high
+    severity: 5
+    p_before: 4
+    p_after: 3
+    mitigations: >-
+      Segmentation tuned for lesion recall first; threshold chosen for 80% sensitivity on training data;
+      sensitivity and AUC requirements with confidence bounds; labelled not for clinical use
+    requirements: [REQ-010, REQ-012, REQ-014, REQ-030]
+
+  - id: RISK-002
+    hazard: Too many false alarms
+    harm: Unnecessary recalls and biopsies; reader fatigue that hides true findings
+    causes: Low specificity; many candidate regions per image
+    severity: 3
+    p_before: 5
+    p_after: 4
+    mitigations: Specificity, false positives per image and image-level specificity requirements
+    requirements: [REQ-011, REQ-013, REQ-014]
+
+  - id: RISK-003
+    hazard: Performance overestimated because of data leakage
+    harm: Users trust a tool that performs worse than reported
+    causes: Same image or a copy of it in training and test; thresholds or settings chosen on test data
+    severity: 4
+    p_before: 4
+    p_after: 2
+    mitigations: >-
+      Split by image with near-duplicates grouped; segmentation tuned and thresholds chosen on training data only;
+      reproducibility check ties the model to the exact feature table
+    requirements: [REQ-001, REQ-002, REQ-031]
+
+  - id: RISK-004
+    hazard: Wrong training labels
+    harm: Model learns the wrong pattern; misleading performance
+    causes: Inconsistent hand-typed metadata (spaces, typos, ambiguous views); mask and image misaligned
+    severity: 4
+    p_before: 3
+    p_after: 2
+    mitigations: Strict metadata parser with an explicit vocabulary; label integrity checks; mask alignment check
+    requirements: [REQ-003]
+
+  - id: RISK-005
+    hazard: Views of the same patient split across training and test
+    harm: Mild overestimate of performance
+    causes: DMID publishes no patient ids
+    severity: 3
+    p_before: 3
+    p_after: 3
+    mitigations: Near-duplicate detection catches identical copies. Different views cannot be linked; documented as a limitation.
+    residual: Accepted for a research prototype. Must be resolved before any clinical evaluation.
+    requirements: [REQ-001]
+
+  - id: RISK-006
+    hazard: Performance drops on images from another scanner or protocol
+    harm: More missed lesions or false alarms in a new setting
+    causes: Different noise, brightness, contrast or pixel spacing; DMID already mixes several image formats
+    severity: 4
+    p_before: 4
+    p_after: 3
+    mitigations: Metamorphic robustness tests; drift monitoring on features; documented size formats
+    requirements: [REQ-005, REQ-021, REQ-022, REQ-023, REQ-040]
+
+  - id: RISK-007
+    hazard: Wrong orientation handling
+    harm: Findings reported on the wrong side or in the wrong place
+    causes: Automatic flip not applied, or applied to the image but not to the masks
+    severity: 4
+    p_before: 2
+    p_after: 1
+    mitigations: Flip invariance requirement; masks flipped with the same flag as the image
+    requirements: [REQ-020]
+
+  - id: RISK-008
+    hazard: Invalid or corrupt input processed without warning
+    harm: Meaningless output presented as a result
+    causes: Wrong file type, wrong scaling, NaN pixels, colour image
+    severity: 4
+    p_before: 3
+    p_after: 1
+    mitigations: Input validation that raises clear errors; bit depth and greyscale checks; feature range checks
+    requirements: [REQ-005, REQ-006, REQ-050]
+
+  - id: RISK-009
+    hazard: Silent regression after a code or data change
+    harm: A worse model is released without anyone noticing
+    causes: Changed code, settings, library versions or data
+    severity: 4
+    p_before: 3
+    p_after: 1
+    mitigations: Baseline comparison, reproducibility check, pinned dependencies, release gate in CI
+    requirements: [REQ-030, REQ-031, REQ-051]
+
+  - id: RISK-010
+    hazard: Uncertain estimates read as precise
+    harm: Overconfidence in the tool
+    causes: Small number of lesion cases in the test set
+    severity: 3
+    p_before: 4
+    p_after: 2
+    mitigations: 95% bootstrap confidence intervals by image; requirements on lower confidence bounds; minimum positives per split
+    requirements: [REQ-004, REQ-010, REQ-012]

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mammo"
+version = "0.1.0"
+description = "Mammogram abnormality classifier with an ML validation suite. Not for clinical use."
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+junit_family = "xunit1"   # keeps per-test properties (requirement ids) in the JUnit XML
+markers = [
+    "req(id): links a test to a requirement id in validation/requirements.yaml",
+    "needs_data: needs the processed feature table or trained model",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Markdown template: wrapping these lines would change the generated document.
+"src/mammo/reporting/model_card.py" = ["E501"]

@@ -1,0 +1,51 @@
+# All tunable settings in one place. Every run reads this file.
+seed: 42
+
+paths:
+  raw_dir: data/raw            # DMID files go here (not in git)
+  features_csv: data/processed/features.csv    # one row per candidate region (committed to git)
+  images_csv: data/processed/images.csv        # one row per image: inclusion, segmentation hits
+  split_csv: data/processed/split.csv          # train/test per image, duplicates kept together
+  model_dir: models
+  report_dir: reports
+
+dmid:
+  metadata: Metadata.xlsx       # inside raw_dir
+  images_dir: TIFF Images
+  masks_dir: ROI Masks
+
+image:
+  downsample: 8                 # 6000 x 4750 originals -> about 750 x 594
+
+labels:
+  min_overlap: 0.5              # a region is a lesion if at least this fraction of it lies inside the lesion mask
+
+preprocess:
+  background_threshold: 0.07   # fraction of max intensity; below this counts as background
+  clahe_clip_limit: 0.01
+  clahe_kernel_size: 128       # pixels; to be tuned on DMID
+
+segment:
+  # Tuned on training images by scripts/tune_segmentation.py: recall >= 85%, fewest candidates.
+  smooth_radius: 4        # disk radius for the opening that removes speckle
+  h: 0.16                 # dome height for the extended maxima (h-maxima) transform
+  dome_fraction: 0.5      # a pixel joins a region if its dome height is above this fraction of h
+  min_area: 80            # pixels at working scale; smaller regions are noise
+  max_diameter: 200       # pixels at working scale; larger regions are normal dense tissue
+
+features:
+  glcm_levels: 64         # grey levels after quantisation, as skimage needs integers
+  glcm_distance: 1
+  glcm_angles_deg: [0, 45, 90, 135]
+
+split:
+  test_size: 0.25         # fraction of patients held out
+  cv_folds: 5
+
+training:
+  target_sensitivity: 0.80     # operating point chosen on training folds only
+  selection_metric: roc_auc
+
+evaluation:
+  bootstrap_reps: 2000
+  ci_level: 0.95

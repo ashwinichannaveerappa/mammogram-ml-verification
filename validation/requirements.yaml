@@ -1,0 +1,179 @@
+# Requirements with measurable acceptance criteria. Tests link with @pytest.mark.req("REQ-xxx").
+#
+# How the thresholds were set:
+# - Robustness and software: before any results were seen.
+# - Data: from the properties of DMID found when the data was first inspected.
+# - REQ-010 to REQ-013: prototype criteria, set after the first evaluation to catch regressions.
+# - REQ-014: the clinical-level criterion. Not met; tracked as ANOM-001, blocks release.
+
+requirements:
+  # Data
+  - id: REQ-001
+    category: data
+    title: Train/test separation
+    statement: No image, and no near-duplicate copy of an image, appears in both the training and the test set.
+    acceptance: {shared_images_max: 0, shared_duplicate_groups_max: 0}
+    risks: [RISK-003, RISK-005]
+
+  - id: REQ-002
+    category: data
+    title: Duplicates handled
+    statement: >-
+      Near-duplicate images (thumbnail correlation >= 0.99) are detected and kept on the same side of the split.
+      Files in the source folders that are not named IMGnnn.tif are never loaded. The feature table has no duplicate rows.
+    acceptance: {duplicate_correlation_threshold: 0.99, duplicate_feature_rows_max: 0}
+    risks: [RISK-003]
+
+  - id: REQ-003
+    category: data
+    title: Label integrity
+    statement: >-
+      Labels are 0 or 1. Lesion regions occur only in images the radiologist marked abnormal.
+      A region's label follows the overlap rule. Metadata codes come only from the documented vocabulary.
+    acceptance: {lesion_regions_in_normal_images_max: 0}
+    risks: [RISK-004]
+
+  - id: REQ-004
+    category: data
+    title: Class balance is reported and sufficient
+    statement: A class balance report is produced. Each split has enough positives to estimate sensitivity.
+    acceptance: {lesion_regions_per_split_min: 50, normal_images_per_split_min: 30, abnormal_images_per_split_min: 30}
+    risks: [RISK-010]
+
+  - id: REQ-005
+    category: data
+    title: Input image checks
+    statement: >-
+      Source images are 8-bit greyscale. Working-scale images fall into the documented size formats.
+      Every included image has a lesion mask if and only if it is abnormal.
+    acceptance: {bit_depth: 8, sizes_max_distinct: 6}
+    risks: [RISK-006, RISK-008]
+
+  - id: REQ-006
+    category: data
+    title: Feature validity
+    statement: Features have no missing or infinite values and stay within their mathematical ranges.
+    acceptance: {missing_values_max: 0}
+    risks: [RISK-008]
+
+  # Performance (held-out test images, frozen thresholds)
+  - id: REQ-010
+    category: performance
+    title: Region sensitivity
+    statement: At the operating threshold chosen on training data, region-level sensitivity meets the minimum.
+    acceptance: {sensitivity_min: 0.75, sensitivity_ci_lower_min: 0.65}
+    risks: [RISK-001, RISK-010]
+
+  - id: REQ-011
+    category: performance
+    title: Region specificity
+    statement: At the same threshold, region-level specificity meets the minimum.
+    acceptance: {specificity_min: 0.60}
+    risks: [RISK-002]
+
+  - id: REQ-012
+    category: performance
+    title: Region discrimination
+    statement: Region-level ROC AUC meets the minimum, including the lower 95% confidence bound.
+    acceptance: {roc_auc_min: 0.75, roc_auc_ci_lower_min: 0.70}
+    risks: [RISK-001, RISK-002, RISK-010]
+
+  - id: REQ-013
+    category: performance
+    title: False positives per image
+    statement: The average number of falsely flagged regions per image stays below the maximum.
+    acceptance: {false_positives_per_image_max: 10}
+    risks: [RISK-002]
+
+  - id: REQ-014
+    category: performance
+    title: Image-level specificity at screening sensitivity (clinical level)
+    statement: >-
+      At an image-level threshold giving at least 80% sensitivity on training data, image-level
+      specificity on test images is at least 0.60.
+    acceptance: {image_specificity_min: 0.60}
+    status: known_anomaly
+    anomaly: ANOM-001
+    risks: [RISK-001, RISK-002]
+
+  # Robustness (metamorphic, on held-out test images)
+  - id: REQ-020
+    category: robustness
+    title: Orientation invariance
+    statement: A left-right mirrored image gives the same image score as the original.
+    acceptance: {score_abs_difference_max: 1.0e-9}
+    risks: [RISK-007]
+
+  - id: REQ-021
+    category: robustness
+    title: Stability under sensor noise
+    statement: Adding Gaussian noise (sigma 0.01) changes the image-level decision for at most 10% of images.
+    acceptance: {noise_sigma: 0.01, decision_agreement_min: 0.90}
+    risks: [RISK-006]
+
+  - id: REQ-022
+    category: robustness
+    title: Stability under brightness shift
+    statement: Shifting brightness by +/-0.03 changes the image-level decision for at most 10% of images.
+    acceptance: {brightness_shift: 0.03, decision_agreement_min: 0.90}
+    risks: [RISK-006]
+
+  - id: REQ-023
+    category: robustness
+    title: Stability under contrast change
+    statement: Scaling contrast by 0.95 or 1.05 changes the image-level decision for at most 10% of images.
+    acceptance: {contrast_factors: [0.95, 1.05], decision_agreement_min: 0.90}
+    risks: [RISK-006]
+
+  # Regression and reproducibility
+  - id: REQ-030
+    category: regression
+    title: No performance regression
+    statement: Test-set metrics are not worse than the approved baseline by more than the tolerance.
+    acceptance: {tolerance: 0.02}
+    risks: [RISK-009, RISK-001]
+
+  - id: REQ-031
+    category: regression
+    title: Reproducible training
+    statement: >-
+      Retraining with the same data, code and seed gives identical predictions. The saved model records
+      the hash of the feature table it was trained on, and that hash matches the current table.
+    acceptance: {prediction_abs_difference_max: 0.0}
+    risks: [RISK-003, RISK-009]
+
+  # Drift
+  - id: REQ-040
+    category: drift
+    title: Drift monitoring works
+    statement: >-
+      The drift check finds no drift between training and test features (PSI below 0.2 for every feature)
+      and does flag a simulated acquisition shift (PSI 0.2 or more on at least one feature).
+    acceptance: {psi_drift_threshold: 0.2}
+    risks: [RISK-006]
+
+  # Software
+  - id: REQ-050
+    category: software
+    title: Invalid input is rejected
+    statement: The pipeline raises a clear error for images that are not 2D, not float in [0, 1], empty or contain NaN.
+    acceptance: {silent_failures_max: 0}
+    risks: [RISK-008]
+
+  - id: REQ-051
+    category: software
+    title: Release gate
+    statement: >-
+      The release gate fails on any failed test, on any requirement without a passing test, and, for a
+      release candidate, on any skipped test or open known anomaly.
+    acceptance: {}
+    risks: [RISK-009]
+
+known_anomalies:
+  - id: ANOM-001
+    requirement: REQ-014
+    description: >-
+      Image-level specificity is about 0.34 at the screening operating point, far below 0.60. Every breast
+      contains some lesion-like regions, and 11 hand-crafted texture features cannot tell them apart well enough.
+    impact: Unsuitable for any clinical use. Blocks release.
+    planned_action: Add shape and context features, or move to a learned model; re-evaluate against REQ-014.

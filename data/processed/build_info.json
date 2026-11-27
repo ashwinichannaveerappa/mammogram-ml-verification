@@ -1,0 +1,105 @@
+{
+  "source": "DMID, figshare 10.6084/m9.figshare.24522883 v2, CC BY 4.0",
+  "settings": {
+    "image": {
+      "downsample": 8
+    },
+    "labels": {
+      "min_overlap": 0.5
+    },
+    "preprocess": {
+      "background_threshold": 0.07,
+      "clahe_clip_limit": 0.01,
+      "clahe_kernel_size": 128
+    },
+    "segment": {
+      "smooth_radius": 4,
+      "h": 0.16,
+      "dome_fraction": 0.5,
+      "min_area": 80,
+      "max_diameter": 200
+    },
+    "features": {
+      "glcm_levels": 64,
+      "glcm_distance": 1,
+      "glcm_angles_deg": [
+        0,
+        45,
+        90,
+        135
+      ]
+    }
+  },
+  "images_in_metadata": 510,
+  "images_included": 469,
+  "images_excluded": {
+    "abnormal but no lesion mask": 41
+  },
+  "other_files_in_image_folder": [
+    "IMG279 - Copy.tif",
+    "Info.txt",
+    "separate_benign_and_malignant_data.py"
+  ],
+  "duplicate_groups_with_copies": 8,
+  "image_sizes": [
+    {
+      "height": 271.0,
+      "width": 128.0,
+      "n": 1
+    },
+    {
+      "height": 299.0,
+      "width": 220.0,
+      "n": 9
+    },
+    {
+      "height": 460.0,
+      "width": 245.0,
+      "n": 1
+    },
+    {
+      "height": 515.0,
+      "width": 472.0,
+      "n": 1
+    },
+    {
+      "height": 598.0,
+      "width": 439.0,
+      "n": 2
+    },
+    {
+      "height": 598.0,
+      "width": 440.0,
+      "n": 22
+    },
+    {
+      "height": 598.0,
+      "width": 441.0,
+      "n": 24
+    },
+    {
+      "height": 750.0,
+      "width": 592.0,
+      "n": 5
+    },
+    {
+      "height": 750.0,
+      "width": 593.0,
+      "n": 64
+    },
+    {
+      "height": 750.0,
+      "width": 594.0,
+      "n": 299
+    },
+    {
+      "height": 750.0,
+      "width": 595.0,
+      "n": 41
+    }
+  ],
+  "regions": 10548,
+  "positive_regions": 486,
+  "lesions_total": 384,
+  "lesions_hit": 321
+}

@@ -1,0 +1,11 @@
+# Plugins for the local Jenkins. Versions are resolved against the pinned core.
+workflow-aggregator
+pipeline-stage-view
+git
+configuration-as-code
+job-dsl
+junit
+allure-jenkins-plugin
+htmlpublisher
+timestamper
+ws-cleanup

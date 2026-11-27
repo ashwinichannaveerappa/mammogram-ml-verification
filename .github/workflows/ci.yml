@@ -1,0 +1,99 @@
+# Verification on every push and pull request, with the same Makefile targets as Jenkins.
+# The images are not in the repo, so robustness skips. Release candidates run in Jenkins.
+
+name: verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ALLURE_VERSION: "2.46.2"
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Setup
+        run: make setup PYTHON=python
+
+      - name: Static checks
+        run: make lint validate-config
+
+      - name: Train on the committed feature table
+        run: make train
+
+      - name: Verification suites
+        run: |
+          status=0
+          for suite in unit data performance robustness regression drift; do
+            make test-$suite || status=1
+          done
+          exit $status
+        continue-on-error: true
+        id: suites
+
+      - name: Quality gate
+        run: make gate
+
+      - name: Traceability matrix, risk table, model card
+        if: always()
+        run: make traceability
+
+      - name: Allure report
+        if: always()
+        run: |
+          curl -fsSL "https://github.com/allure-framework/allure2/releases/download/${ALLURE_VERSION}/allure-${ALLURE_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/allure-${ALLURE_VERSION}/bin/allure" generate reports/allure-results -o reports/allure-report --clean
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-reports
+          path: |
+            reports/
+            docs/
+          retention-days: 30
+
+      - name: Upload Allure site for Pages
+        if: always() && github.ref == 'refs/heads/main' && vars.PUBLISH_REPORT == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: reports/allure-report
+
+      - name: Fail if a suite failed
+        if: steps.suites.outcome == 'failure'
+        run: exit 1
+
+  # Optional: publish the Allure report to GitHub Pages (set the variable PUBLISH_REPORT=true).
+  publish-report:
+    needs: verify
+    if: always() && github.ref == 'refs/heads/main' && vars.PUBLISH_REPORT == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

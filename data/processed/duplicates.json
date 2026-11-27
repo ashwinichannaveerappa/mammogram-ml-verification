@@ -1,0 +1,42 @@
+[
+  {
+    "a": "IMG021",
+    "b": "IMG319",
+    "correlation": 1.0
+  },
+  {
+    "a": "IMG034",
+    "b": "IMG172",
+    "correlation": 1.0
+  },
+  {
+    "a": "IMG043",
+    "b": "IMG484",
+    "correlation": 0.99307
+  },
+  {
+    "a": "IMG044",
+    "b": "IMG483",
+    "correlation": 0.99859
+  },
+  {
+    "a": "IMG063",
+    "b": "IMG486",
+    "correlation": 0.99865
+  },
+  {
+    "a": "IMG064",
+    "b": "IMG487",
+    "correlation": 0.9979
+  },
+  {
+    "a": "IMG263",
+    "b": "IMG274",
+    "correlation": 0.99001
+  },
+  {
+    "a": "IMG448",
+    "b": "IMG485",
+    "correlation": 0.99895
+  }
+]

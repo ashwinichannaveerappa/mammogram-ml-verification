@@ -1,0 +1,38 @@
+# Jenkins Configuration as Code: users, tools and the pipeline job.
+# Passwords come from environment variables, never from this file.
+jenkins:
+  systemMessage: "Local Jenkins for mammogram-ml-verification. Not for production use."
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+        - id: "qa-release"
+          name: "QA release approver"
+          password: "${JENKINS_APPROVER_PASSWORD}"
+  authorizationStrategy: loggedInUsersCanDoAnything
+
+tool:
+  allure:
+    installations:
+      - name: "allure"
+        home: "${ALLURE_HOME}"
+
+jobs:
+  - script: >
+      pipelineJob('mammogram-ml-verification') {
+        description('Verification and release pipeline. See Jenkinsfile.')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }

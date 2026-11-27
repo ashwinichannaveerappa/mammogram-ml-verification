@@ -1,0 +1,16 @@
+# Start:  JENKINS_ADMIN_PASSWORD=... JENKINS_APPROVER_PASSWORD=... docker compose -f jenkins/docker-compose.yml up -d --build
+# Open:   http://localhost:8080
+services:
+  jenkins:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"     # localhost only
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD}
+      JENKINS_APPROVER_PASSWORD: ${JENKINS_APPROVER_PASSWORD:?set JENKINS_APPROVER_PASSWORD}
+      REPO_URL: file:///repo
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ..:/repo:ro               # this repository; Jenkins builds the committed main branch
+volumes:
+  jenkins_home:

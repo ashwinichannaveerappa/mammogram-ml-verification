@@ -1,0 +1,12 @@
+{
+  "model": "svm",
+  "approved_utc": "2026-11-27T05:51:51Z",
+  "region": {
+    "sensitivity": 0.7982,
+    "specificity": 0.6438,
+    "precision": 0.0912,
+    "roc_auc": 0.8027,
+    "average_precision": 0.1881,
+    "false_positives_per_image": 7.4103
+  }
+}
