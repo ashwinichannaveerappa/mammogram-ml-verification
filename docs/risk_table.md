@@ -1,6 +1,6 @@
 # Risk table (ISO 14971 style)
 
-Generated 2026-11-27 09:25 UTC from `validation/risks.yaml` and the test results. Not a compliant risk management file.
+Generated 2026-11-27 11:41 UTC from `validation/risks.yaml` and the test results. Not a compliant risk management file.
 
 Severity and probability are on a 1 to 5 scale. Risk level = S x P: below 8 acceptable, 8 to 14 review, 15 and above unacceptable.
 

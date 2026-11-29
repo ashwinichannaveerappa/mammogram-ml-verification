@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Generated 2026-11-27 09:25 UTC from `validation/requirements.yaml` and the JUnit results. Do not edit by hand.
+Generated 2026-11-27 11:41 UTC from `validation/requirements.yaml` and the JUnit results. Do not edit by hand.
 
 89 of 179 tests are linked to a requirement. The rest are supporting unit tests.
 

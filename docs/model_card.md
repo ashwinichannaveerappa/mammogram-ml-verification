@@ -1,6 +1,6 @@
 # Model card: mammogram region classifier
 
-Generated 2026-11-27 09:25 UTC from the training metrics, model metadata and test results. Do not edit by hand.
+Generated 2026-11-27 11:41 UTC from the training metrics, model metadata and test results. Do not edit by hand.
 
 > **Not for clinical use.** This model is a research and portfolio prototype. It has not been
 > clinically validated, it does not meet the clinical-level requirement REQ-014, and it must not be

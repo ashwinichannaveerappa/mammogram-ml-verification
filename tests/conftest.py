@@ -28,12 +28,6 @@ def _req_ids(item) -> list[str]:
     return [m.args[0] for m in item.iter_markers("req")]
 
 
-def pytest_collection_modifyitems(items):
-    for item in items:
-        for req in _req_ids(item):
-            item.user_properties.append(("req", req))
-
-
 def _title(item) -> str:
     doc = (item.function.__doc__ or "").strip()
     if doc:
@@ -60,38 +54,47 @@ def _requirement_html(req_ids: list[str]) -> str:
     return "".join(parts)
 
 
+def _label(item, label_type, value) -> None:
+    item.add_marker(pytest.mark.allure_label(value, label_type=label_type))
+
+
+def pytest_collection_modifyitems(items):
+    """Attach requirement ids and Allure labels at collection, so skipped tests are grouped too."""
+    from mammo.validation import requirements, risks
+    reqs, rsk = requirements(), risks()
+    for item in items:
+        req_ids = _req_ids(item)
+        for rid in req_ids:
+            item.user_properties.append(("req", rid))
+        layer = Path(str(item.fspath)).parent.name
+        _label(item, "epic", LAYER_TITLES.get(layer, "Verification"))
+        if req_ids:
+            for rid in req_ids:
+                _label(item, "feature", f"{rid} {reqs.get(rid, {}).get('title', '')}".strip())
+                _label(item, "requirement", rid)
+            worst = max((rsk[x]["severity"] for rid in req_ids for x in reqs.get(rid, {}).get("risks", [])
+                         if x in rsk), default=3)
+            _label(item, "severity", SEVERITY[worst])
+            header = _requirement_html(req_ids)
+        else:
+            module = item.module.__name__.split(".")[-1].removeprefix("test_").replace("_", " ")
+            _label(item, "feature", f"Supporting: {module}")
+            _label(item, "severity", allure.severity_level.MINOR)
+            header = ""
+        doc = (item.function.__doc__ or "").strip()
+        item._allure_header = header + (f"<h4>What this test does</h4><p>{html.escape(doc)}</p>" if doc else "")
+        item.add_marker(pytest.mark.allure_description_html(item._allure_header))
+        item.function.__allure_display_name__ = _title(item).replace("{", "{{").replace("}", "}}")
+
+
 @pytest.fixture(autouse=True)
 def _allure_evidence(request):
-    """Group, title, describe and grade every test; show its checks as expected vs actual."""
+    """Show the checks of each test as an expected vs actual table."""
     item = request.node
-    req_ids = _req_ids(item)
-    allure.dynamic.title(_title(item))
-    doc = (item.function.__doc__ or "").strip()
-    purpose = f"<h4>What this test does</h4><p>{html.escape(doc)}</p>" if doc else ""
-    layer = Path(str(item.fspath)).parent.name
-    allure.dynamic.epic(LAYER_TITLES.get(layer, "Verification"))
-    if req_ids:
-        from mammo.validation import requirements, risks
-        reqs, rsk = requirements(), risks()
-        for rid in req_ids:
-            allure.dynamic.feature(f"{rid} {reqs.get(rid, {}).get('title', '')}".strip())
-            allure.dynamic.label("requirement", rid)
-        worst = max((rsk[x]["severity"] for rid in req_ids for x in reqs.get(rid, {}).get("risks", []) if x in rsk),
-                    default=3)
-        allure.dynamic.severity(SEVERITY[worst])
-        header = _requirement_html(req_ids)
-    else:
-        module = item.module.__name__.split(".")[-1].removeprefix("test_").replace("_", " ")
-        allure.dynamic.feature(f"Supporting: {module}")
-        allure.dynamic.severity(allure.severity_level.MINOR)
-        header = ""
-    checker = Checker()
-    item._checker = checker
-    allure.dynamic.description_html(header + purpose)
+    item._checker = Checker()
     yield
-    allure.dynamic.title(_title(item))       # set again: allure-pytest resets the name when the test body starts
-    if checker.checks:
-        allure.dynamic.description_html(header + purpose + checker.table_html())
+    if item._checker.checks:
+        allure.dynamic.description_html(item._allure_header + item._checker.table_html())
 
 
 @pytest.fixture
